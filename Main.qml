@@ -8,13 +8,12 @@ Window {
     id: root
     width: 340
     height: 560
-    minimumWidth: 300
-    minimumHeight: 460
     visible: true
     title: "Calculator"
     color: palette.window
 
     // qmllint disable unqualified
+    property bool hideKeypad: false
     readonly property var backend: Backend
     property string currentCalculation: "0"
     property string currentResult: ""
@@ -198,30 +197,51 @@ Window {
         anchors.margins: 16
         spacing: root.marginSm
 
-        Rectangle {
+        RowLayout {
             Layout.fillWidth: true
-            Layout.preferredHeight: 122
-            radius: 10
-            color: palette.base
-            border.color: palette.mid
-
+            Layout.fillHeight: true
             ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: 10
-                spacing: root.marginSm / 2
+                ScreenButton {
+                    id: scientificModeButton
+                    text: root.showingScientific ? "󰪚" : "󰡱"
+                    ToolTip.text: root.showingScientific ? "Hide scientific keypad" : "Show scientific keypad"
+                    onClicked: root.showingScientific = !root.showingScientific
+                }
+                ScreenButton {
+                    id: historyButton
+                    text: root.showingHistory ? "" : ""
+                    ToolTip.text: root.showingHistory ? "Show keypad" : "Show history"
+                    onClicked: root.showingHistory = !root.showingHistory
+                }
+                ScreenButton {
+                    id: hideKeypadButton
+                    text: root.hideKeypad ? "" : ""
+                    ToolTip.text: root.showingHistory ? "Hide keypad" : "Show keypad"
+                    onClicked: root.hideKeypad = !root.hideKeypad
+                }
+            }
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: root.marginSm
+            Rectangle {
+                id: screen
+                radius: 10
+                Layout.preferredHeight: 122
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+                color: palette.base
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 10
+                    spacing: root.marginSm / 2
 
                     TextField {
                         id: expressionField
+                        Layout.fillHeight: true
                         Layout.fillWidth: true
                         text: root.currentCalculation
                         selectByMouse: true
                         horizontalAlignment: TextInput.AlignRight
-                        font.pixelSize: 30
-                        color: palette.text
+                        font.pixelSize: 40
                         background: Item {}
                         inputMethodHints: Qt.ImhNoPredictiveText
                         onTextEdited: {
@@ -236,41 +256,29 @@ Window {
                         }
                     }
 
-                    Button {
-                        Layout.preferredWidth: 42
-                        Layout.preferredHeight: 34
-                        text: root.showingScientific ? "123" : "f(x)"
-                        ToolTip.visible: hovered
-                        ToolTip.text: root.showingScientific ? "Hide scientific keypad" : "Show scientific keypad"
-                        onClicked: root.showingScientific = !root.showingScientific
+                    Rectangle {
+                        Layout.preferredHeight: 30
+                        radius: 5
+                        Layout.fillWidth: true
+                        color: palette.alternateBase
+                        Label {
+                            anchors.fill: parent
+                            anchors.margins: 2
+                            text: root.currentResult.length > 0 ? "= " + root.currentResult : " "
+                            horizontalAlignment: Text.AlignRight
+                            verticalAlignment: Text.AlignVCenter
+                            elide: Text.ElideLeft
+                            font.pixelSize: 22
+                            color: root.currentResult === "Error" ? "#ef4444" : palette.highlight
+                        }
                     }
-
-                    Button {
-                        Layout.preferredWidth: 42
-                        Layout.preferredHeight: 34
-                        text: root.showingHistory ? "⌨" : "↺"
-                        ToolTip.visible: hovered
-                        ToolTip.text: root.showingHistory ? "Show keypad" : "Show history"
-                        onClicked: root.showingHistory = !root.showingHistory
-                    }
-                }
-
-                Label {
-                    Layout.fillWidth: true
-                    text: root.currentResult.length > 0 ? "= " + root.currentResult : " "
-                    horizontalAlignment: Text.AlignRight
-                    elide: Text.ElideLeft
-                    font.pixelSize: 22
-                    color: root.currentResult === "Error" ? "#ef4444" : palette.highlight
                 }
             }
         }
 
-        Item {
-            visible: !root.showingHistory
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-
+        PadWrapper {
+            id: keypad
+            visible: !root.showingHistory && !root.hideKeypad
             RowLayout {
                 anchors.fill: parent
                 spacing: Root.marginMd
@@ -399,7 +407,7 @@ Window {
                     Button {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        text: "+/-"
+                        text: "󱓉"
                         onClicked: root.toggleSign()
                     }
                     Button {
@@ -484,14 +492,9 @@ Window {
             }
         }
 
-        Rectangle {
-            visible: root.showingHistory
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            radius: 10
-            color: palette.base
-            border.color: palette.mid
-
+        PadWrapper {
+            id: history
+            visible: root.showingHistory && !root.hideKeypad
             ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: 10
@@ -597,5 +600,16 @@ Window {
                 }
             }
         }
+    }
+    component ScreenButton: Button {
+        id: screenButton
+        Layout.preferredWidth: 40
+        Layout.fillHeight: true
+        ToolTip.visible: hovered
+    }
+
+    component PadWrapper: Item {
+        Layout.minimumHeight: parent.height * 0.7
+        Layout.fillWidth: true
     }
 }
