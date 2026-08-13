@@ -2,9 +2,15 @@ cmake_minimum_required(VERSION 3.16)
 
 project(Calculator VERSION 0.1 LANGUAGES CXX)
 
+include(CTest)
+
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2 Widgets)
+
+if(BUILD_TESTING)
+    find_package(Qt6 REQUIRED COMPONENTS Test)
+endif()
 
 qt_standard_project_setup(REQUIRES 6.10)
 
@@ -41,6 +47,26 @@ target_link_libraries(Calculator
         Qt6::QuickControls2
         Qt6::Widgets
 )
+
+if(BUILD_TESTING)
+    qt_add_executable(CalculatorBackendTests
+        tests/CalculatorBackendTests.cpp
+        CalculatorBackend.cpp
+        CalculatorBackend.h
+    )
+
+    target_include_directories(CalculatorBackendTests PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+    )
+
+    target_link_libraries(CalculatorBackendTests
+        PRIVATE
+            Qt6::Test
+            Qt6::Widgets
+    )
+
+    add_test(NAME CalculatorBackendTests COMMAND CalculatorBackendTests)
+endif()
 
 install(TARGETS Calculator
     BUNDLE DESTINATION .

@@ -65,7 +65,7 @@ private:
 
     bool parseTerm(double &result)
     {
-        if (!parsePower(result))
+        if (!parseUnary(result))
             return false;
 
         while (true) {
@@ -76,7 +76,7 @@ private:
 
             ++m_position;
             double right = 0.0;
-            if (!parsePower(right))
+            if (!parseUnary(right))
                 return false;
 
             if (op == u'*') {
@@ -91,7 +91,7 @@ private:
 
     bool parsePower(double &result)
     {
-        if (!parseUnary(result))
+        if (!parsePostfix(result))
             return false;
 
         skipWhitespace();
@@ -100,7 +100,7 @@ private:
 
         ++m_position;
         double exponent = 0.0;
-        if (!parsePower(exponent))
+        if (!parseUnary(exponent))
             return false;
 
         result = std::pow(result, exponent);
@@ -121,7 +121,7 @@ private:
             return true;
         }
 
-        return parsePostfix(result);
+        return parsePower(result);
     }
 
     bool parsePostfix(double &result)
